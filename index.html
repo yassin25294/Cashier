@@ -56,7 +56,7 @@ body.locked #auth{display:flex}body.locked header,body.locked main{display:none!
 <div class="row"><input id="cs" placeholder="ابحث بالاسم أو الرقم"></div>
 <div class="row"><select id="cust"></select></div>
 <h2>مصفف الشعر</h2>
-<div class="row"><input id="barber" list="bl2" placeholder="ابحث باسم مصفف الشعر" autocomplete="off"><datalist id="bl2"></datalist></div>
+<div class="row"><select id="barber"></select></div>
 <div class="row"><input id="disc" type="number" min="0" placeholder="خصم"><select id="dt"><option value="egp">جنيه</option><option value="pct">%</option></select></div>
 <div class="row"><input id="tip" type="number" min="0" placeholder="بقشيش"><select id="pm"><option>كاش</option><option>فيزا</option><option>محفظة</option></select></div>
 <div class="tot"><span>الإجمالي</span><span id="total">0</span></div>
@@ -140,7 +140,7 @@ function renderSvcs(){$("svcs").innerHTML=S.services.map(function(s,i){return '<
 $("sedit").innerHTML=S.services.map(function(s,i){return '<div class="row"><input data-n="'+i+'" value="'+esc(s[0]).replace(/"/g,"&quot;")+'"><input data-p="'+i+'" type="number" min="0" value="'+s[1]+'" style="max-width:90px"><button class="tab" data-r="'+i+'" style="flex:0 0 auto">×</button></div>'}).join("")||'<p class="mut">لسه مفيش خدمات</p>';
 renderBarbers();renderCust()}
 function gb(){var v=$("barber").value.trim();return S.barbers.indexOf(v)>-1?v:""}
-function renderBarbers(){$("bl2").innerHTML=S.barbers.map(function(b){return '<option value="'+esc(b).replace(/"/g,"&quot;")+'">'}).join("");$("barber").placeholder=S.barbers.length?"ابحث باسم مصفف الشعر":"أضف مصفف شعر أولاً";if(S.barbers.indexOf($("barber").value)<0)$("barber").value="";
+function renderBarbers(){var bv=$("barber").value;$("barber").innerHTML='<option value="">'+(S.barbers.length?"اختر مصفف الشعر":"أضف مصفف شعر أولاً")+'</option>'+S.barbers.map(function(b){return '<option value="'+esc(b).replace(/"/g,"&quot;")+'">'+esc(b)+'</option>'}).join("");$("barber").value=S.barbers.indexOf(bv)<0?"":bv;
 $("bl").innerHTML=S.barbers.map(function(b,i){return '<div class="line"><span>'+esc(b)+'</span><button data-b="'+i+'">×</button></div>'}).join("")||'<p class="mut">لسه مفيش مصففين شعر، أضف أسماءهم</p>';renderCart()}
 function renderCust(){var q=$("cs").value.trim().toLowerCase(),cur=$("cust").value;var l=S.customers.filter(function(c){return !q||c.name.toLowerCase().indexOf(q)>-1||c.phone.indexOf(q)>-1});$("cust").innerHTML='<option value="">بدون عميل</option>'+l.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+(c.phone?" - "+esc(c.phone):"")+"</option>"}).join("");if(cur)$("cust").value=cur}
 function renderCart(){$("cart").innerHTML=cart.length?cart.map(function(c,i){return '<div class="line"><span>'+esc(c[0])+'</span><span>'+c[1]+' <button data-x="'+i+'">×</button></span></div>'}).join(""):'<p class="mut">اختار خدمة من القائمة</p>';
@@ -175,7 +175,7 @@ var st=[["عدد الفواتير",td.length],["الإيراد",rev],["البق�
 $("stats").innerHTML=st.map(function(x){return '<div class="stat"><span class="mut">'+esc(x[0])+'</span><b>'+x[1]+'</b></div>'}).join("");
 $("rows").innerHTML=td.slice().reverse().map(function(v){return "<tr><td>"+new Date(v.t).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"})+"</td><td>"+esc(v.cname||"—")+"</td><td>"+esc(v.barber)+"</td><td>"+esc(v.items.join("، "))+"</td><td>"+esc(v.pm)+"</td><td>"+esc(v.by||"—")+"</td><td>"+v.total+'</td><td><button class="tab" data-p="'+v.t+'">🖨️</button> <button class="tab" data-d="'+v.t+'">حذف</button></td></tr>'}).join("")}
 $("rows").onclick=function(e){var b=e.target.closest("[data-d]");if(!b||!confirm("حذف الفاتورة؟"))return;S.invoices=S.invoices.filter(function(v){return String(v.t)!==b.dataset.d});save();renderReport()};
-$("cs").oninput=renderCust;$("barber").oninput=renderCart;
+$("cs").oninput=renderCust;$("barber").onchange=renderCart;$("barber").oninput=renderCart;
 $("saveC").onclick=function(){var n=$("cn").value.trim(),p=$("cp").value.trim();if(!n)return;if(p&&S.customers.some(function(c){return c.phone===p})){alert("الرقم ده متسجل قبل كده");return}S.customers.push({id:Date.now(),name:n,phone:p});save();$("cn").value=$("cp").value="";renderCust();renderCustomers()};
 $("sedit").addEventListener("input",function(e){var t=e.target;if(t.dataset.n!==undefined)S.services[t.dataset.n][0]=t.value;else if(t.dataset.p!==undefined)S.services[t.dataset.p][1]=num(t.value);else return;save()});
 $("sedit").addEventListener("click",function(e){var b=e.target.closest("[data-r]");if(!b)return;S.services.splice(b.dataset.r,1);save();renderSvcs()});
